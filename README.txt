@@ -32,9 +32,6 @@ ataki.py              - ataki na małych parametrach: odzyskanie klucza z dwóch
                         przez przeszukanie i algorytmem Pohliga-Hellmana
                         (krzywa i F_p*), demonstracja ataku przez małą podgrupę
                         (implementacja bez walidacji klucza a z walidacją).
-test_wszystko.py      - testy wszystkich modułów (15 sekcji), m.in. na
-                        przykładach liczbowych z literatury (Paar-Pelzl,
-                        Stinson-Paterson).
 pokaz.py              - skrypt demonstracyjny: uruchamia protokoły i ataki
                         na małych przykładach i wypisuje kolejne kroki.
 app_R.py              - aplikacja graficzna: krzywa nad R; parametry a, b
@@ -45,8 +42,7 @@ app_Fp.py             - aplikacja graficzna: punkty krzywej nad F_23
                         i kolejne wielokrotności kG (suwak k). Wersja robocza:
                         planowany jest wybór krzywej i ciała oraz uniwersalna
                         wizualizacja kroków protokołów nad F_p.
-lacznosc_rysunek.py   - rysunek do szkicu dowodu łączności dodawania punktów
-                        (do pracy, zapis do .png i .pdf).
+
  
 Krzywe i grupy używane w przykładach
 ------------------------------------
@@ -68,5 +64,5 @@ python app_Fp.py           - aplikacja nad F_p
 W planach
 ---------
 - uniwersalna wizualizacja kolejnych kroków protokołów i ataków nad F_p,
-- atak przez nieprawidłową krzywą (do uzgodnienia),
+- atak przez twist kwadratowy (do uzgodnienia),
 - skala standardowa (krzywa P-256) i porównanie z gotową biblioteką.
