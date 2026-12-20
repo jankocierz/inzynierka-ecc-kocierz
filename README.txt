@@ -2,14 +2,14 @@ Implementacja od podstaw: arytmetyka modularna i ciała, krzywe eliptyczne,
 protokoły Diffiego-Hellmana, ElGamala, Masseya-Omury oraz podpisy DSA/ECDSA
 (klasycznie i na krzywych), wybrane ataki na małych parametrach
 i dwie aplikacje graficzne.
- 
+
 Algorytmy są napisane od zera według literatury (głównie HAC: Menezes,
 van Oorschot, Vanstone, "Handbook of Applied Cryptography"); numery
 algorytmów są podane w docstringach. Wbudowane funkcje Pythona (pow, gcd)
 służą tylko do sprawdzania wyników w testach.
- 
+
 Wymagania: Python 3.8+, numpy i matplotlib (tylko aplikacje graficzne).
- 
+
 Pliki
 -----
 arytmetyka_modulo.py  - teoria liczb: szybkie potęgowanie modulo,
@@ -22,8 +22,9 @@ cialo.py              - klasy ciał: CialoFp (F_p, w tym kryterium Eulera
 krzywa.py             - klasa Krzywa (jedna dla R i F_p): dodawanie punktów,
                         mnożenie skalarne, rząd punktu, walidacja klucza
                         publicznego, ECDH, EC-ElGamal, Massey-Omura,
-                        kodowanie liczby na punkt metodą Koblitza, ECDSA.
-dh.py                 - klasa GrupaDH: podgrupa rzędu q (pierwszego) w F_p*,
+                        kodowanie liczby na punkt metodą Koblitza, ECDSA
+                        (wymaga pierwszego rzędu n).
+dh.py                 - klasa GrupaFp: podgrupa rzędu q (pierwszego) w F_p*,
                         klasyczny Diffie-Hellman, ElGamal, Massey-Omura, DSA.
 skrot.py              - skrót wiadomości (SHA-256 z biblioteki hashlib) jako
                         liczba mod q, do podpisów.
@@ -38,31 +39,43 @@ app_R.py              - aplikacja graficzna: krzywa nad R; parametry a, b
                         z suwaków lub pól tekstowych, panel z równaniem,
                         4a^3 + 27b^2, j-niezmiennikiem i liczbą składowych;
                         kliknięcie dwóch punktów pokazuje geometrię P + Q.
-app_Fp.py             - aplikacja graficzna: punkty krzywej nad F_23
-                        i kolejne wielokrotności kG (suwak k). Wersja robocza:
-                        planowany jest wybór krzywej i ciała oraz uniwersalna
-                        wizualizacja kroków protokołów nad F_p.
 
- 
-Krzywe i grupy używane w przykładach
-------------------------------------
-E17:   y^2 = x^3 + 2x + 2 nad F_17, G = (5, 1), #E = 19 (pierwsze) - "dobra"
-E23:   y^2 = x^3 + x + 1 nad F_23, G = (0, 1), #E = 28 = 4*7 - "słaba"
-E11:   y^2 = x^3 + x + 6 nad F_11, G = (2, 7), n = 13 (Stinson-Paterson, przykł. 8.5)
-E373:  y^2 = x^3 + 2x + 3 nad F_373, #E = 390 = 2*3*5*13, G = (301, 43) rzędu 13
-F_23*:   podgrupa rzędu 11, g = 2
-F_7879*: podgrupa rzędu 101, g = 170 (Stinson-Paterson, przykł. 8.4)
-F_2311*: podgrupa rzędu 11, g = 409; p - 1 = 2*3*5*7*11
- 
-Uruchomienie
+Wizualizacja krok po kroku i porównanie z F_p*
+----------------------------------------------
+krzywe_demo.py        - trzy krzywe demonstracyjne nad tym samym ciałem F_41:
+                        A (rząd 47, pierwszy), B (#E = 42, małe podgrupy,
+                        kofaktor 6), C (rząd 32 = 2^5, łatwy Pohlig-Hellman);
+                        tekst panelu z 4a^3 + 27b^2 i j-niezmiennikiem.
+grupy_demo.py         - odpowiedniki krzywych w F_p* o tym samym rzędzie:
+                        A* (podgrupa rzędu 47 w F_283*), B* (F_43*,
+                        p - 1 = 42), C* (podgrupa rzędu 32 w F_97*, tylko do
+                        Pohliga-Hellmana).
+slad.py               - nagrywanie obliczeń: podklasy KrzywaZeSladem
+                        i GrupaFpZeSladem zapisują każde dodawanie punktów
+                        oraz notatki (etap protokołu, wylosowane klucze,
+                        wynik walidacji); protokoły działają na nich bez zmian.
+scenariusze.py        - scenariusze na krzywej: ECDH, ElGamal, Massey-Omura,
+                        ECDSA oraz ataki (przeszukanie, mała podgrupa,
+                        Pohlig-Hellman); każdy zwraca ślad, nazwane punkty
+                        i podsumowanie, z losowymi kluczami.
+scenariusze_fp.py     - te same scenariusze w F_p* (DH, ElGamal, Massey-Omura,
+                        DSA i ataki), z etapami podsłuchu pokazującymi
+                        przecieki informacji przy złożonym rzędzie grupy.
+rysowanie.py          - funkcje rysujące (zwracają fig, ax): punkty krzywej
+                        nad F_p, pojedynczy krok śladu (P, Q, P + Q i rachunek
+                        lambda), podsumowanie protokołu z nazwanymi punktami,
+                        wielokrotności kG.
+app_kroki.py          - przeglądarka: wybór scenariusza, krzywej i widoku
+                        ("Protokół" - wynik na tle krzywej, "Krok po kroku" -
+                        suwak po kolejnych dodawaniach), przycisk "Nowe klucze".
+porownanie.py         - ten sam protokół lub atak na krzywej i w jej
+                        odpowiedniku w F_p*, wypisany w dwóch kolumnach
+                        etap po etapie.
+
+Uruchamianie
 ------------
-python test_wszystko.py    - testy (każda sekcja kończy się napisem "... OK")
-python pokaz.py            - demonstracja protokołów i ataków
-python app_R.py            - aplikacja nad R
-python app_Fp.py           - aplikacja nad F_p
- 
-W planach
----------
-- uniwersalna wizualizacja kolejnych kroków protokołów i ataków nad F_p,
-- atak przez twist kwadratowy (do uzgodnienia),
-- skala standardowa (krzywa P-256) i porównanie z gotową biblioteką.
+python app_R.py           aplikacja nad R
+python app_kroki.py       przeglądarka protokołów i ataków nad F_p
+python porownanie.py      porównanie krzywa / F_p* w terminalu
+python pokaz.py           demonstracja tekstowa
+
